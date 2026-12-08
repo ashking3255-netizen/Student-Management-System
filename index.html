@@ -1,34 +1,49 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Student Management System</title>
+
+    <!-- CSS connection -->
     <link rel="stylesheet" href="style.css">
-    <script src="script.js"></script>
 </head>
+
 <body>
 
+    <!-- Header -->
     <header>
         <h1>Student Management System</h1>
         <p>Manage your student records easily.</p>
     </header>
 
+    <!-- Main content -->
     <main>
+
         <section class="student-section">
 
+            <!-- Top bar -->
             <div class="top-bar">
                 <h2>Student Records</h2>
-                <button id="addStudentBtn">+ Add Student</button>
+
+                <button id="addStudentBtn">
+                    + Add Student
+                </button>
             </div>
 
+            <!-- Search bar -->
             <input
                 type="text"
                 id="searchInput"
                 placeholder="Search students..."
             >
 
+            <!-- Student table -->
             <table>
+
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -41,13 +56,18 @@
                 </thead>
 
                 <tbody id="studentTable">
-                    <!-- Student records will appear here -->
+                    <!-- Student records appear here -->
                 </tbody>
+
             </table>
 
         </section>
+
     </main>
 
+    <!-- JavaScript connection -->
     <script src="script.js"></script>
+
 </body>
 </html>
+g
