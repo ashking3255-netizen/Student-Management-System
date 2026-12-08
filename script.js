@@ -1,4 +1,4 @@
-console.log("JavaScript is connected!");
+const STORAGE_KEY = "student-management-records";
 
 const addStudentBtn = document.getElementById("addStudentBtn");
 const studentForm = document.getElementById("studentForm");
@@ -6,31 +6,14 @@ const studentTable = document.getElementById("studentTable");
 const formMessage = document.getElementById("formMessage");
 const searchInput = document.getElementById("searchInput");
 
-if (addStudentBtn) {
-    addStudentBtn.addEventListener("click", function() {
-        if (!studentForm) return;
-        studentForm.hidden = !studentForm.hidden;
-        if (!studentForm.hidden) {
-            studentForm.querySelector("input").focus();
-        }
-    });
+function getStudents() {
+    const savedStudents = localStorage.getItem(STORAGE_KEY);
+    return savedStudents ? JSON.parse(savedStudents) : [];
 }
 
-async function loadStudents() {
-    if (!studentTable) return;
-
-    try {
-        const response = await fetch("index.php", {
-            headers: { "Accept": "application/json" }
-        });
-        if (!response.ok) throw new Error("Unable to load students.");
-
-        const students = await response.json();
-        renderStudents(students);
-    } catch (error) {
-        formMessage.textContent = error.message;
-        formMessage.className = "error";
-    }
+function showError(message) {
+    formMessage.textContent = message;
+    formMessage.className = "error";
 }
 
 function renderStudents(students) {
@@ -57,38 +40,72 @@ function escapeHtml(value) {
     return element.innerHTML;
 }
 
+function refreshStudents() {
+    try {
+        const students = getStudents();
+        const query = searchInput.value.trim().toLowerCase();
+        renderStudents(students.filter(function(student) {
+            return Object.values(student).some(function(value) {
+                return String(value).toLowerCase().includes(query);
+            });
+        }));
+    } catch (error) {
+        showError("Unable to read saved student records in this browser.");
+    }
+}
+
+if (addStudentBtn && studentForm) {
+    addStudentBtn.addEventListener("click", function() {
+        studentForm.hidden = !studentForm.hidden;
+        if (!studentForm.hidden) {
+            studentForm.querySelector("input").focus();
+        }
+    });
+}
+
 if (studentForm) {
-    studentForm.addEventListener("submit", async function(event) {
+    studentForm.addEventListener("submit", function(event) {
         event.preventDefault();
 
         const submitButton = studentForm.querySelector("button[type='submit']");
+        const formData = new FormData(studentForm);
+        const student = {
+            name: formData.get("name").trim(),
+            roll_no: formData.get("roll_no").trim(),
+            email: formData.get("email").trim(),
+            department: formData.get("department").trim(),
+            semester: Number(formData.get("semester"))
+        };
+
         submitButton.disabled = true;
         formMessage.textContent = "";
         formMessage.className = "";
 
         try {
-            const response = await fetch("add_student.php", {
-                method: "POST",
-                headers: {
-                    "Accept": "application/json",
-                    "X-Requested-With": "XMLHttpRequest"
-                },
-                body: new FormData(studentForm)
+            const students = getStudents();
+            const duplicate = students.some(function(existingStudent) {
+                return existingStudent.roll_no.toLowerCase() === student.roll_no.toLowerCase() ||
+                    existingStudent.email.toLowerCase() === student.email.toLowerCase();
             });
 
-            const result = await response.json();
-            if (!response.ok) {
-                throw new Error(result.error || "Unable to add student.");
+            if (duplicate) {
+                showError("A student with that roll number or email already exists.");
+                return;
             }
+
+            student.id = students.reduce(function(maxId, existingStudent) {
+                return Math.max(maxId, Number(existingStudent.id) || 0);
+            }, 0) + 1;
+            students.push(student);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
 
             formMessage.textContent = "Student added successfully!";
             formMessage.className = "success";
             studentForm.reset();
             studentForm.hidden = true;
-            await loadStudents();
+            refreshStudents();
         } catch (error) {
-            formMessage.textContent = error.message;
-            formMessage.className = "error";
+            showError("Unable to save student records in this browser.");
         } finally {
             submitButton.disabled = false;
         }
@@ -96,20 +113,9 @@ if (studentForm) {
 }
 
 if (searchInput) {
-    searchInput.addEventListener("input", async function() {
-        const response = await fetch("index.php", {
-            headers: { "Accept": "application/json" }
-        });
-        if (!response.ok) return;
-
-        const students = await response.json();
-        const query = searchInput.value.toLowerCase();
-        renderStudents(students.filter(function(student) {
-            return Object.values(student).some(function(value) {
-                return String(value).toLowerCase().includes(query);
-            });
-        }));
-    });
+    searchInput.addEventListener("input", refreshStudents);
 }
 
-loadStudents();
+if (studentTable && formMessage && searchInput) {
+    refreshStudents();
+}
