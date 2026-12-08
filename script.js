@@ -2,8 +2,10 @@ console.log("JavaScript is connected!");
 
 const addStudentBtn = document.getElementById("addStudentBtn");
 
-console.log(addStudentBtn);
-
-addStudentBtn.addEventListener("click", function() {
-    alert("Add Student button clicked!");
-});
+if (addStudentBtn) {
+    addStudentBtn.addEventListener("click", function() {
+        alert("Add Student button clicked!");
+    });
+} else {
+    console.error("Add Student button not found!");
+}
