@@ -28,8 +28,15 @@ function renderStudents(students) {
             <td>${escapeHtml(student.email)}</td>
             <td>${escapeHtml(student.department)}</td>
             <td>${escapeHtml(student.semester)}</td>
-            <td>-</td>
+            <td></td>
         `;
+        const actionsCell = row.lastElementChild;
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.dataset.studentId = String(student.id);
+        deleteButton.setAttribute("aria-label", "Delete " + student.name);
+        actionsCell.appendChild(deleteButton);
         studentTable.appendChild(row);
     });
 }
@@ -51,6 +58,31 @@ function refreshStudents() {
         }));
     } catch (error) {
         showError("Unable to read saved student records in this browser.");
+    }
+}
+
+function deleteStudent(studentId) {
+    if (!window.confirm("Delete this student record? This cannot be undone.")) {
+        return;
+    }
+
+    try {
+        const students = getStudents();
+        const remainingStudents = students.filter(function(student) {
+            return String(student.id) !== studentId;
+        });
+
+        if (remainingStudents.length === students.length) {
+            showError("That student record could not be found.");
+            return;
+        }
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(remainingStudents));
+        formMessage.textContent = "Student deleted successfully.";
+        formMessage.className = "success";
+        refreshStudents();
+    } catch (error) {
+        showError("Unable to delete the student record in this browser.");
     }
 }
 
@@ -114,6 +146,15 @@ if (studentForm) {
 
 if (searchInput) {
     searchInput.addEventListener("input", refreshStudents);
+}
+
+if (studentTable) {
+    studentTable.addEventListener("click", function(event) {
+        const deleteButton = event.target.closest("button[data-student-id]");
+        if (deleteButton && studentTable.contains(deleteButton)) {
+            deleteStudent(deleteButton.dataset.studentId);
+        }
+    });
 }
 
 if (studentTable && formMessage && searchInput) {
