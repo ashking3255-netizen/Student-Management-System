@@ -1,6 +1,7 @@
 const STORAGE_KEY = "student-management-records";
 
 const addStudentBtn = document.getElementById("addStudentBtn");
+const clearStudentsBtn = document.getElementById("clearStudentsBtn");
 const studentForm = document.getElementById("studentForm");
 const studentTable = document.getElementById("studentTable");
 const formMessage = document.getElementById("formMessage");
@@ -64,6 +65,26 @@ function refreshStudents() {
 function deleteStudent(studentId) {
     if (!window.confirm("Delete this student record? This cannot be undone.")) {
         return;
+    }
+
+    function clearAllStudents() {
+        try {
+            if (!getStudents().length) {
+                showError("There are no student records to delete.");
+                return;
+            }
+
+            if (!window.confirm("Delete all student records? This cannot be undone.")) {
+                return;
+            }
+
+            localStorage.removeItem(STORAGE_KEY);
+            formMessage.textContent = "All student records deleted successfully.";
+            formMessage.className = "success";
+            refreshStudents();
+        } catch (error) {
+            showError("Unable to delete student records in this browser.");
+        }
     }
 
     try {
@@ -146,6 +167,10 @@ if (studentForm) {
 
 if (searchInput) {
     searchInput.addEventListener("input", refreshStudents);
+}
+
+if (clearStudentsBtn) {
+    clearStudentsBtn.addEventListener("click", clearAllStudents);
 }
 
 if (studentTable) {

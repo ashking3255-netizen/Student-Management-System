@@ -37,6 +37,11 @@ header p {
     margin-bottom: 20px;
 }
 
+.top-bar-actions {
+    display: flex;
+    gap: 10px;
+}
+
 button {
     background: #2563eb;
     color: white;
@@ -95,6 +100,16 @@ form button {
     width: fit-content;
 }
 
+.danger-button,
+td button {
+    background: #dc2626;
+}
+
+.danger-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 hr {
     border: none;
     border-top: 1px solid #ddd;
@@ -122,6 +137,16 @@ hr {
 
     .student-section {
         overflow-x: auto;
+    }
+
+    .top-bar {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .top-bar-actions {
+        flex-wrap: wrap;
+        justify-content: flex-end;
     }
 
     table {
